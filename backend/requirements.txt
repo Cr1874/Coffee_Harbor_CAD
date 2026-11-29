@@ -6,3 +6,6 @@ python-multipart
 httpx2
 flake8
 pytest
+psycopg[binary]
+alembic
+python-dotenv

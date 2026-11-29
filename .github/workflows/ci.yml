@@ -7,12 +7,32 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: backend } }
+    # A throwaway PostgreSQL that only exists while this job runs.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: harbour
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: harbour_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://harbour:ci_only_password@localhost:5433/harbour_test
+      TEST_DATABASE_URL: postgresql+psycopg://harbour:ci_only_password@localhost:5433/harbour_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: pip install -r requirements.txt
       - run: flake8 app tests
+      - name: Check migrations apply to a fresh database
+        run: python -m alembic upgrade head
       - run: python -m pytest tests -v
   frontend:
     runs-on: ubuntu-latest
