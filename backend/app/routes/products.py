@@ -1,14 +1,16 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-from app.temp_data import PRODUCTS
+from app.database import get_db
+from app.models import Product as ProductRow
 from app.schemas import Product
 
 router = APIRouter(prefix="/api/products", tags=["products"])
 
 
 @router.get("", response_model=list[Product])
-def list_products():
-    """Returns a list of products, each represented by a Product schema,
-    which includes the product's ID, name, base price in cents,
-    and availability status."""
-    return PRODUCTS
+def list_products(db: Session = Depends(get_db)):
+    """Return the products saved in the database, ordered by id."""
+    query = select(ProductRow).order_by(ProductRow.id) # ProductRow is the database table, Product is the schema used for the API response
+    return db.scalars(query).all()
