@@ -1,0 +1,63 @@
+name: App deployment
+
+on:
+  workflow_dispatch: # run by hand from the Actions tab (made automatic on Thu)
+
+env:
+  STATE_FILE: "terraform.tfstate"
+
+# Only one Terraform run at a time, so two runs never fight over the state file
+concurrency:
+  group: terraform
+  cancel-in-progress: false
+
+jobs:
+  plan_and_deploy:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write # only so the bot can commit the state file
+    defaults:
+      run:
+        working-directory: infra
+    # Lab session keys, set once for every step
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+
+    steps:
+    # Checkout the repository to the GitHub Actions runner
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    # Install the Terraform CLI
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v4
+
+    # Download the AWS provider and load the current state
+    - name: Terraform Init
+      run: terraform init
+
+    # Work out what needs creating/changing and save that plan
+    - name: Terraform Plan
+      run: terraform plan -input=false -out=tfplan
+
+    # Build exactly the plan above
+    - name: Terraform Apply
+      run: terraform apply -input=false -no-color tfplan
+
+    # Runs even if apply failed part-way, so destroy can still find everything
+    - name: Save current Terraform deployment state (if file has changed)
+      if: always() && hashFiles('infra/terraform.tfstate') != ''
+      run: |
+        git config --local user.email "github-actions[bot]@users.noreply.github.com"
+        git config --local user.name "github-actions[bot]"
+
+        git add ${STATE_FILE}
+        if ! git diff --cached --quiet ${STATE_FILE}; then
+          git commit -m "chore: automated terraform state update"
+          git pull --rebase
+          git push
+        else
+          echo "No state changes detected, skipping commit"
+        fi

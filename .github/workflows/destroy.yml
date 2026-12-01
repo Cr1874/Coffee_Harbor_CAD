@@ -1,0 +1,54 @@
+name: Destroy app stack
+
+on:
+  workflow_dispatch:
+
+env:
+  STATE_FILE: "terraform.tfstate"
+
+concurrency:
+  group: terraform
+  cancel-in-progress: false
+
+jobs:
+  destroy_stack:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write # destroy also saves the (now empty) state
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v4
+
+    - name: Terraform Init
+      run: terraform init
+
+    # Delete everything Terraform created (server, Elastic IP, security group)
+    - name: Terraform Destroy
+      if: hashFiles('infra/terraform.tfstate') != ''
+      run: terraform destroy -auto-approve -input=false
+
+    - name: Save current Terraform deployment state (if file has changed)
+      if: always() && hashFiles('infra/terraform.tfstate') != ''
+      run: |
+        git config --local user.email "github-actions[bot]@users.noreply.github.com"
+        git config --local user.name "github-actions[bot]"
+
+        git add ${STATE_FILE}
+        if ! git diff --cached --quiet ${STATE_FILE}; then
+          git commit -m "chore: automated terraform state update"
+          git pull --rebase
+          git push
+        else
+          echo "No state changes detected, skipping commit"
+        fi
