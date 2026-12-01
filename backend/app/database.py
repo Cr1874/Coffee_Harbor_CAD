@@ -14,8 +14,10 @@ DATABASE_URL = os.environ["DATABASE_URL"]
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
 
+
 class Base(DeclarativeBase):
     """Parent class for every database table."""
+
 
 def get_db():
     """Give each request its own database session and always close it."""

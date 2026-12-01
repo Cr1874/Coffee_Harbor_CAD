@@ -1,4 +1,5 @@
-# this file is used to seed the database with the starting menu. It is safe to run multiple times, as it will only add products if there are none yet.
+# This file seeds the database with the starting menu. It is safe to run
+# multiple times, as it only adds products if there are none yet.
 # It is ran from the backend folder:  python -m app.seed
 
 from sqlalchemy import select
@@ -12,8 +13,9 @@ STARTING_MENU = [
     {"name": "Americano", "base_price_cents": 300},
 ]
 
+
 def seed_products(db):
-    #Insert the starting menu only when there are no products yet.
+    # Insert the starting menu only when there are no products yet.
     if db.scalars(select(Product)).first() is not None:
         return 0
     for item in STARTING_MENU:
