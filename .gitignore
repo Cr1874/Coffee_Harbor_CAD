@@ -9,3 +9,8 @@
 .env.*
 !.env.example
 /docs/
+# Terraform (the state file IS committed, the same way I did in lab)
+infra/.terraform/
+*.tfplan
+*.pem
+*.key
