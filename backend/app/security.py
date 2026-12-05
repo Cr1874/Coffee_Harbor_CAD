@@ -66,7 +66,7 @@ def require_staff(
         )
     except jwt.InvalidTokenError:  # bad signature, expired or malformed
         raise not_allowed
-    staff = find_staff(db, claims.get("sub", ""))
+    staff = find_staff(db, claims["sub"])
     if staff is None:
         raise not_allowed
     return staff
