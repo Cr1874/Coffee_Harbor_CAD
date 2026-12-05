@@ -1,0 +1,85 @@
+<div class="page-shell staff">
+  @if (!auth.loggedIn()) {
+    <section class="panel" aria-labelledby="login-title">
+      <h2 id="login-title">Staff login</h2>
+      <form class="login" [formGroup]="loginForm" (ngSubmit)="logIn()">
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email" autocomplete="username" />
+
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+
+        @if (loginError()) {
+          <p class="error" role="alert">{{ loginError() }}</p>
+        }
+        <button type="submit">Log in</button>
+      </form>
+    </section>
+  } @else {
+    <section aria-labelledby="manage-title">
+      <div class="manage-heading">
+        <h2 id="manage-title">Manage the menu</h2>
+        <button type="button" (click)="auth.logout()">Log out</button>
+      </div>
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Drink</th>
+            <th scope="col">Price</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of products(); track product.id) {
+            <tr>
+              <td>{{ product.name }}</td>
+              <td>{{ product.base_price_cents / 100 | currency: 'EUR' }}</td>
+              <td>
+                <span class="availability" [class.unavailable]="!product.available">
+                  {{ product.available ? 'Available' : 'Unavailable' }}
+                </span>
+              </td>
+              <td class="actions">
+                <button class="toggle" type="button" (click)="toggleAvailable(product)">
+                  {{ product.available ? 'Mark unavailable' : 'Mark available' }}
+                </button>
+                <button class="archive" type="button" (click)="archive(product)">Archive</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">No products yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <form class="add-product panel" [formGroup]="addForm" (ngSubmit)="addProduct()">
+        <h3>Add a drink</h3>
+        <label for="new-name">Name</label>
+        <input id="new-name" type="text" formControlName="name" maxlength="100" />
+
+        <label for="new-price">Price (€)</label>
+        <input id="new-price" type="number" formControlName="price" min="0" step="0.01" />
+
+        <label class="checkbox">
+          <input type="checkbox" formControlName="available" />
+          Available now
+        </label>
+
+        <button type="submit">Add drink</button>
+      </form>
+    </section>
+  }
+</div>
