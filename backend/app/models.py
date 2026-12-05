@@ -19,3 +19,14 @@ class Product(Base):
     available: Mapped[bool] = mapped_column(Boolean, default=True)
     # Archived products are hidden from the menu instead of being deleted.
     archived: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Staff(Base):
+    """A staff member who can sign in and change the menu."""
+
+    __tablename__ = "staff"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    # Only a hash is stored, never the password itself.
+    password_hash: Mapped[str] = mapped_column(String(255))

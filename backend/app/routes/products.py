@@ -5,8 +5,11 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Product as ProductRow
 from app.schemas import Product, ProductCreate, ProductUpdate
+from app.security import require_staff
 
 router = APIRouter(prefix="/api/products", tags=["products"])
+# Reading the menu is public; every change needs a staff login.
+staff_only = [Depends(require_staff)]
 
 
 def find_product(db: Session, product_id: int) -> ProductRow:
@@ -37,7 +40,8 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
 
 
 # CREATE
-@router.post("", response_model=Product, status_code=201)
+@router.post("", response_model=Product, status_code=201,
+             dependencies=staff_only)
 def create_product(new_product: ProductCreate,
                    db: Session = Depends(get_db)):
     """Add a new product and return it with its new id."""
@@ -49,7 +53,8 @@ def create_product(new_product: ProductCreate,
 
 
 # UPDATE
-@router.patch("/{product_id}", response_model=Product)
+@router.patch("/{product_id}", response_model=Product,
+              dependencies=staff_only)
 def update_product(product_id: int, changes: ProductUpdate,
                    db: Session = Depends(get_db)):
     """Change only the fields that were sent."""
@@ -67,7 +72,8 @@ def update_product(product_id: int, changes: ProductUpdate,
 
 
 # DELETE (archive)
-@router.delete("/{product_id}", status_code=204)
+@router.delete("/{product_id}", status_code=204,
+               dependencies=staff_only)
 def archive_product(product_id: int, db: Session = Depends(get_db)):
     """Hide a product from the menu but keep it for order history."""
     product = find_product(db, product_id)

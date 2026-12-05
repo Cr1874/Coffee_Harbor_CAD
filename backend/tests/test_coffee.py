@@ -22,10 +22,10 @@ def test_menu_prices_are_nonnegative_integer_cents(client):
 
     assert response.status_code == 200
     for product in response.json():
-        assert type(product["base_price_cents"]) is int
         # Exact type check also rejects float values that are mathematically
         # integers, like 350.0, which is important because the frontend
         # expects an integer value for price in cents.
+        assert type(product["base_price_cents"]) is int
         assert product["base_price_cents"] >= 0
 
 

@@ -1,4 +1,4 @@
-﻿fastapi
+fastapi
 uvicorn
 sqlalchemy
 pydantic
@@ -9,3 +9,5 @@ pytest
 psycopg[binary]
 alembic
 python-dotenv
+pyjwt
+pwdlib[argon2]
