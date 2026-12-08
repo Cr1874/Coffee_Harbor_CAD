@@ -4,7 +4,7 @@
     <h2 id="intro-title">Order coffee for collection</h2>
     <p>Your local Irish café, with a little Sydney sunshine.</p>
     <p class="development-note">
-      Browse our menu. Customisation and ordering are coming soon.
+      Customise a drink to see its price. Ordering is coming soon.
     </p>
   </section>
 
@@ -43,9 +43,60 @@
               </span>
             </div>
 
-            <button class="customise" type="button" disabled>
-              Customise · coming soon
+            <button class="customise" type="button"
+                    [disabled]="!product.available"
+                    (click)="customise(product)">
+              Customise
             </button>
+
+            <!-- The choices open inside the card that was clicked.
+                 Option values must match the names in backend/cafe_rules/rules.py. -->
+            @if (selectedId() === product.id) {
+              <form class="order-panel" [formGroup]="orderForm"
+                    (ngSubmit)="getPrice(product)">
+                <label>
+                  Size
+                  <select formControlName="size">
+                    <option value="small">Small</option>
+                    <option value="medium">Medium</option>
+                    <option value="large">Large</option>
+                  </select>
+                </label>
+
+                <label>
+                  Milk
+                  <select formControlName="milk">
+                    <option value="whole">Whole</option>
+                    <option value="skimmed">Skimmed</option>
+                    <option value="oat">Oat</option>
+                    <option value="soya">Soya</option>
+                  </select>
+                </label>
+
+                <fieldset>
+                  <legend>Extras</legend>
+                  <label><input type="checkbox" formControlName="extraShot"> Extra shot</label>
+                  <label><input type="checkbox" formControlName="vanilla"> Vanilla syrup</label>
+                  <label><input type="checkbox" formControlName="caramel"> Caramel syrup</label>
+                </fieldset>
+
+                <label>
+                  Quantity (1 to 6)
+                  <input type="number" formControlName="quantity" min="1" max="6">
+                </label>
+
+                <button class="get-price" type="submit">Get price</button>
+
+                @if (totalCents() !== null) {
+                  <p class="total" role="status">
+                    Total: {{ totalCents()! / 100 | currency: 'EUR' }}
+                  </p>
+                }
+                @if (orderError()) {
+                  <p class="error" role="alert">{{ orderError() }}</p>
+                }
+              </form>
+            }
           </article>
         }
       </div>

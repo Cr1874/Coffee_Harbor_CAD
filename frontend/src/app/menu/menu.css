@@ -128,3 +128,36 @@
     font-size: 32px;
   }
 }
+
+/* The choices that open inside a card. */
+.order-panel {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.order-panel label {
+  display: grid;
+  gap: 6px;
+}
+
+.order-panel fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  border: 1px solid #d6cec1;
+  border-radius: 6px;
+}
+
+/* Checkbox labels sit on one line with their box. */
+.order-panel fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.total {
+  margin: 0;
+  font-size: 20px;
+  font-weight: bold;
+}

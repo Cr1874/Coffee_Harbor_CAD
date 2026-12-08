@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 
-import { MenuItem, NewMenuItem } from './items';
+import { MenuItem, NewMenuItem, OrderRequest } from './items';
 
 @Injectable({ providedIn: 'root' })
 export class MenuApi {
@@ -10,6 +10,11 @@ export class MenuApi {
 
   getProducts(): Observable<MenuItem[]> {
     return this.http.get<MenuItem[]>('/api/products');
+  }
+
+  // No login needed: anyone can ask for a price.
+  priceOrder(order: OrderRequest): Observable<{ total_cents: number }> {
+    return this.http.post<{ total_cents: number }>('/api/orders/quote', order);
   }
 
   // The three below need a staff login; the auth interceptor adds the token.

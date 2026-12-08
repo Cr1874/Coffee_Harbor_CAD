@@ -3,14 +3,14 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.routes.products import find_product
-from app.schemas import ExtraRequest
+from app.schemas import OrderRequest
 from cafe_rules.rules import OrderRuleError, order_price_cents
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
 
 
 @router.post("/quote")
-def quote_order(order: ExtraRequest, db: Session = Depends(get_db)):
+def quote_order(order: OrderRequest, db: Session = Depends(get_db)):
     """Price a drink order with the cafe_rules library."""
     product = find_product(db, order.product_id)
     try:
