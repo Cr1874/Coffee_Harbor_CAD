@@ -1,6 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { Menu } from './menu';
 import { MenuApi } from './menu_api';
@@ -56,3 +57,54 @@ it('loads the menu again when Try again is clicked', async () => {
   expect(calls).toBe(2);
   expect(fixture.nativeElement.textContent).toContain('Latte');
 });
+
+// ORDER PRICE: the page asks the API, which uses the cafe_rules library.
+
+it('sends the chosen options and shows the price from the API', async () => {
+  const priceOrder = vi.fn(() => of({ total_cents: 980 }));
+  const fixture = await customiseLatte(priceOrder);
+  const page = fixture.nativeElement;
+
+  fill(page, 'size', 'large');
+  fill(page, 'milk', 'oat');
+  page.querySelector('[formControlName="extraShot"]').click();
+  fill(page, 'quantity', '2');
+  page.querySelector('button.get-price').click();
+  await fixture.whenStable();
+
+  expect(priceOrder).toHaveBeenCalledWith({
+    product_id: 1, size: 'large', milk: 'oat', extras: ['extra_shot'], quantity: 2,
+  });
+  // (350 + large 50 + oat 40 + extra shot 50) x 2
+  expect(page.textContent).toContain('€9.80');
+});
+
+it('shows the reason when the API rejects the order', async () => {
+  const reason = 'The quantity must be a whole number from 1 to 6';
+  const priceOrder = () =>
+    throwError(() => new HttpErrorResponse({ status: 400, error: { detail: reason } }));
+  const fixture = await customiseLatte(priceOrder);
+  const page = fixture.nativeElement;
+
+  fill(page, 'quantity', '7');
+  page.querySelector('button.get-price').click();
+  await fixture.whenStable();
+
+  expect(page.textContent).toContain(reason);
+});
+
+// Shows the menu with a pretend priceOrder, then opens the Latte's choices.
+async function customiseLatte(priceOrder: unknown) {
+  const fixture = await showMenu({ getProducts: () => of([latte]), priceOrder });
+  fixture.nativeElement.querySelector('button.customise').click();
+  await fixture.whenStable();
+  return fixture;
+}
+
+// Set a dropdown or box to a value, like a user would.
+function fill(page: HTMLElement, name: string, value: string) {
+  const field = page.querySelector(`[formControlName="${name}"]`) as HTMLInputElement;
+  field.value = value;
+  field.dispatchEvent(new Event('input'));
+  field.dispatchEvent(new Event('change'));
+}
