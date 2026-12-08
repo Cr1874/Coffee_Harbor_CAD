@@ -35,6 +35,18 @@ class Token(BaseModel):
     token_type: str = "bearer"
 
 
+class ExtraRequest(BaseModel):
+    # What a customer sends to price a drink order.
+    # The schema checks the types; cafe_rules checks the values.
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    product_id: int
+    size: str
+    milk: str
+    extras: list[str] = []
+    quantity: int
+
+
 class ProductUpdate(BaseModel):
     # What staff may send to change a product.
     model_config = ConfigDict(strict=True, extra="forbid")
