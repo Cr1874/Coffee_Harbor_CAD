@@ -4,7 +4,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 
 import { MenuApi } from './menu_api';
-import { MenuItem } from './items';
+import { MenuItem, Order, OrderRequest } from './items';
 
 @Component({
   selector: 'app-menu',
@@ -21,10 +21,11 @@ export class Menu implements OnInit {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
 
-  // Which drink's choices are open, its price from the API, and any order error.
+  // Which drink's choices are open, its price, any order error and the placed order.
   protected readonly selectedId = signal<number | null>(null);
   protected readonly totalCents = signal<number | null>(null);
   protected readonly orderError = signal('');
+  protected readonly placedOrder = signal<Order | null>(null);
 
   protected readonly orderForm = this.forms.nonNullable.group({
     size: ['small'],
@@ -33,6 +34,7 @@ export class Menu implements OnInit {
     vanilla: [false],
     caramel: [false],
     quantity: [1],
+    customerName: [''],
   });
 
   ngOnInit(): void {
@@ -61,35 +63,57 @@ export class Menu implements OnInit {
     this.orderForm.reset();
     this.totalCents.set(null);
     this.orderError.set('');
+    this.placedOrder.set(null);
   }
 
   // The server checks the order with cafe_rules and sends back the total.
   protected getPrice(product: MenuItem): void {
+    this.api.priceOrder(this.buildOrder(product)).subscribe({
+      next: (quote) => {
+        this.totalCents.set(quote.total_cents);
+        this.orderError.set('');
+      },
+      error: (response: HttpErrorResponse) => this.showOrderError(response),
+    });
+  }
+
+  protected placeOrder(product: MenuItem): void {
+    const name = this.orderForm.getRawValue().customerName.trim();
+    if (!name) {
+      this.orderError.set('Please enter your name.');
+      return;
+    }
+    this.api.placeOrder({ ...this.buildOrder(product), customer_name: name }).subscribe({
+      next: (order) => {
+        this.placedOrder.set(order);
+        this.selectedId.set(null); // close the choices
+      },
+      error: (response: HttpErrorResponse) => this.showOrderError(response),
+    });
+  }
+
+  // Turn the form into the order the API expects.
+  private buildOrder(product: MenuItem): OrderRequest {
     const form = this.orderForm.getRawValue();
     const extras = [];
     if (form.extraShot) extras.push('extra_shot');
     if (form.vanilla) extras.push('vanilla_syrup');
     if (form.caramel) extras.push('caramel_syrup');
 
-    const order = {
+    return {
       product_id: product.id,
       size: form.size,
       milk: form.milk,
       extras,
       quantity: form.quantity,
     };
-    this.api.priceOrder(order).subscribe({
-      next: (quote) => {
-        this.totalCents.set(quote.total_cents);
-        this.orderError.set('');
-      },
-      error: (response: HttpErrorResponse) => {
-        this.totalCents.set(null);
-        // 400 means cafe_rules rejected the order, and its reason is in detail.
-        this.orderError.set(
-          response.status === 400 ? response.error.detail : 'Please check your choices.',
-        );
-      },
-    });
+  }
+
+  private showOrderError(response: HttpErrorResponse): void {
+    this.totalCents.set(null);
+    // 400 means the API rejected the order, and its reason is in detail.
+    this.orderError.set(
+      response.status === 400 ? response.error.detail : 'Please check your choices.',
+    );
   }
 }

@@ -23,13 +23,51 @@
   } @else {
     <section aria-labelledby="manage-title">
       <div class="manage-heading">
-        <h2 id="manage-title">Manage the menu</h2>
+        <h2 id="manage-title">Staff page</h2>
         <button type="button" (click)="auth.logout()">Log out</button>
       </div>
 
       @if (error()) {
         <p class="error" role="alert">{{ error() }}</p>
       }
+
+      <div class="manage-heading">
+        <h3>Orders</h3>
+        <button type="button" (click)="loadOrders()">Refresh orders</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Order</th>
+            <th scope="col">Customer</th>
+            <th scope="col">Drink</th>
+            <th scope="col">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track order.id) {
+            <tr>
+              <td>{{ order.id }}</td>
+              <td>{{ order.customer_name }}</td>
+              <td>
+                {{ order.quantity }} × {{ order.size }} {{ drinkName(order.product_id) }},
+                {{ order.milk }} milk
+                @for (extra of order.extras; track $index) {
+                  + {{ extra.replace('_', ' ') }}
+                }
+              </td>
+              <td>{{ order.total_cents / 100 | currency: 'EUR' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">No orders yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <h3>Manage the menu</h3>
 
       <table>
         <thead>

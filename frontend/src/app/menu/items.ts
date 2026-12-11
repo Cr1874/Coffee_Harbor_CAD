@@ -1,12 +1,13 @@
-export interface MenuItem {
-  id: number;
+// What staff send to add a product.
+export interface NewMenuItem {
   name: string;
   base_price_cents: number;
   available: boolean;
 }
 
-// What staff send to add a product: the database picks the id.
-export type NewMenuItem = Omit<MenuItem, 'id'>;
+export interface MenuItem extends NewMenuItem {
+  id: number;
+}
 
 // What the customer sends to get a price; cafe_rules on the server checks it.
 export interface OrderRequest {
@@ -15,4 +16,13 @@ export interface OrderRequest {
   milk: string;
   extras: string[];
   quantity: number;
+}
+
+export interface NewOrder extends OrderRequest {
+  customer_name: string;
+}
+
+export interface Order extends NewOrder {
+  id: number;
+  total_cents: number;
 }

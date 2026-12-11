@@ -156,6 +156,17 @@
   gap: 8px;
 }
 
+.place-order {
+  background: var(--green);
+  color: var(--paper);
+}
+
+.placed {
+  margin: 16px 0 0;
+  color: var(--green);
+  font-weight: bold;
+}
+
 .total {
   margin: 0;
   font-size: 20px;

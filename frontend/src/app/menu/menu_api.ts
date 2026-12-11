@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 
-import { MenuItem, NewMenuItem, OrderRequest } from './items';
+import { MenuItem, NewMenuItem, NewOrder, Order, OrderRequest } from './items';
 
 @Injectable({ providedIn: 'root' })
 export class MenuApi {
@@ -17,7 +17,15 @@ export class MenuApi {
     return this.http.post<{ total_cents: number }>('/api/orders/quote', order);
   }
 
-  // The three below need a staff login; the auth interceptor adds the token.
+  placeOrder(order: NewOrder): Observable<Order> {
+    return this.http.post<Order>('/api/orders', order);
+  }
+
+  // The ones below need a staff login; the auth interceptor adds the token.
+  getOrders(): Observable<Order[]> {
+    return this.http.get<Order[]>('/api/orders');
+  }
+
   createProduct(item: NewMenuItem): Observable<MenuItem> {
     return this.http.post<MenuItem>('/api/products', item);
   }

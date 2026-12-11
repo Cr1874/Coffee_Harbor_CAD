@@ -3,7 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Auth } from '../auth/auth';
-import { MenuItem } from '../menu/items';
+import { MenuItem, Order } from '../menu/items';
 import { MenuApi } from '../menu/menu_api';
 
 const SAVE_ERROR = 'Could not save the change. Please try again.';
@@ -20,6 +20,7 @@ export class Staff implements OnInit {
   private readonly forms = inject(FormBuilder);
 
   protected readonly products = signal<MenuItem[]>([]);
+  protected readonly orders = signal<Order[]>([]);
   protected readonly loginError = signal('');
   protected readonly error = signal('');
 
@@ -38,6 +39,7 @@ export class Staff implements OnInit {
   ngOnInit(): void {
     if (this.auth.loggedIn()) {
       this.loadProducts();
+      this.loadOrders();
     }
   }
 
@@ -52,6 +54,7 @@ export class Staff implements OnInit {
         this.loginError.set('');
         this.loginForm.reset();
         this.loadProducts();
+        this.loadOrders();
       },
       error: () => this.loginError.set('Incorrect email or password.'),
     });
@@ -65,10 +68,10 @@ export class Staff implements OnInit {
     }
     const newItem = { name: name.trim(), base_price_cents: Math.round(price * 100), available };
     this.api.createProduct(newItem).subscribe({
-      next: (created) => {
+      next: () => {
         this.error.set('');
-        this.products.update((list) => [...list, created]);
         this.addForm.reset();
+        this.loadProducts();
       },
       error: () => this.error.set(SAVE_ERROR),
     });
@@ -76,10 +79,9 @@ export class Staff implements OnInit {
 
   protected toggleAvailable(product: MenuItem): void {
     this.api.updateProduct(product.id, { available: !product.available }).subscribe({
-      next: (updated) => {
+      next: () => {
         this.error.set('');
-        // Swap the old product for the updated one, keeping the list order.
-        this.products.update((list) => list.map((p) => (p.id === updated.id ? updated : p)));
+        this.loadProducts();
       },
       error: () => this.error.set(SAVE_ERROR),
     });
@@ -92,12 +94,26 @@ export class Staff implements OnInit {
     this.api.archiveProduct(product.id).subscribe({
       next: () => {
         this.error.set('');
-        this.products.update((list) => list.filter((p) => p.id !== product.id));
+        this.loadProducts();
       },
       error: () => this.error.set(SAVE_ERROR),
     });
   }
 
+  protected loadOrders(): void {
+    this.api.getOrders().subscribe({
+      next: (orders) => this.orders.set(orders),
+      error: () => this.error.set('Could not load the orders. Please refresh.'),
+    });
+  }
+
+  // Orders only store the drink's id, so look up its name.
+  protected drinkName(id: number): string {
+    const product = this.products().find((p) => p.id === id);
+    return product ? product.name : 'Archived drink';
+  }
+
+  // Also called after every change, so the page shows what the database has.
   private loadProducts(): void {
     this.api.getProducts().subscribe({
       next: (products) => this.products.set(products),

@@ -62,7 +62,7 @@ it('loads the menu again when Try again is clicked', async () => {
 
 it('sends the chosen options and shows the price from the API', async () => {
   const priceOrder = vi.fn(() => of({ total_cents: 980 }));
-  const fixture = await customiseLatte(priceOrder);
+  const fixture = await customiseLatte({ priceOrder });
   const page = fixture.nativeElement;
 
   fill(page, 'size', 'large');
@@ -83,7 +83,7 @@ it('shows the reason when the API rejects the order', async () => {
   const reason = 'The quantity must be a whole number from 1 to 6';
   const priceOrder = () =>
     throwError(() => new HttpErrorResponse({ status: 400, error: { detail: reason } }));
-  const fixture = await customiseLatte(priceOrder);
+  const fixture = await customiseLatte({ priceOrder });
   const page = fixture.nativeElement;
 
   fill(page, 'quantity', '7');
@@ -93,9 +93,39 @@ it('shows the reason when the API rejects the order', async () => {
   expect(page.textContent).toContain(reason);
 });
 
-// Shows the menu with a pretend priceOrder, then opens the Latte's choices.
-async function customiseLatte(priceOrder: unknown) {
-  const fixture = await showMenu({ getProducts: () => of([latte]), priceOrder });
+// PLACING AN ORDER
+
+it('places an order and shows the order number', async () => {
+  const placeOrder = vi.fn(() =>
+    of({ id: 12, product_id: 1, customer_name: 'Aoife', total_cents: 350 }),
+  );
+  const fixture = await customiseLatte({ placeOrder });
+  const page = fixture.nativeElement;
+
+  fill(page, 'customerName', 'Aoife');
+  page.querySelector('button.place-order').click();
+  await fixture.whenStable();
+
+  expect(placeOrder).toHaveBeenCalledWith({
+    customer_name: 'Aoife', product_id: 1, size: 'small', milk: 'whole', extras: [], quantity: 1,
+  });
+  expect(page.textContent).toContain('Order 12');
+});
+
+it('asks for a name before placing an order', async () => {
+  const placeOrder = vi.fn();
+  const fixture = await customiseLatte({ placeOrder });
+
+  fixture.nativeElement.querySelector('button.place-order').click();
+  await fixture.whenStable();
+
+  expect(placeOrder).not.toHaveBeenCalled();
+  expect(fixture.nativeElement.textContent).toContain('Please enter your name');
+});
+
+// Shows the menu with pretend order calls, then opens the Latte's choices.
+async function customiseLatte(orderCalls: object) {
+  const fixture = await showMenu({ getProducts: () => of([latte]), ...orderCalls });
   fixture.nativeElement.querySelector('button.customise').click();
   await fixture.whenStable();
   return fixture;

@@ -4,7 +4,7 @@
     <h2 id="intro-title">Order coffee for collection</h2>
     <p>Your local Irish café, with a little Sydney sunshine.</p>
     <p class="development-note">
-      Customise a drink to see its price. Ordering is coming soon.
+      Customise a drink to see its price and order it.
     </p>
   </section>
 
@@ -49,6 +49,15 @@
               Customise
             </button>
 
+            @if (placedOrder(); as order) {
+              @if (order.product_id === product.id) {
+                <p class="placed" role="status">
+                  Thanks, {{ order.customer_name }}! Order {{ order.id }} is placed.
+                  Total: {{ order.total_cents / 100 | currency: 'EUR' }}
+                </p>
+              }
+            }
+
             <!-- The choices open inside the card that was clicked.
                  Option values must match the names in backend/cafe_rules/rules.py. -->
             @if (selectedId() === product.id) {
@@ -92,6 +101,17 @@
                     Total: {{ totalCents()! / 100 | currency: 'EUR' }}
                   </p>
                 }
+
+                <label>
+                  Your name
+                  <input type="text" formControlName="customerName" maxlength="100">
+                </label>
+
+                <button class="place-order" type="button"
+                        (click)="placeOrder(product)">
+                  Place order
+                </button>
+
                 @if (orderError()) {
                   <p class="error" role="alert">{{ orderError() }}</p>
                 }
