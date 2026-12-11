@@ -1,45 +1,61 @@
 # Coffee_Harbor_CAD
 
-CA for Cloud Application Development module, The application is for a brand new coffee shop that has opened which brings the taste of Sydney to Dublin. The idea of this application is to help customers browse drinks and place collection orders, while giving staff a way to manage orders.
+CA for the Cloud Application Development module. The application is for a brand new coffee shop that brings the taste of Sydney to Dublin. Customers can browse drinks and place collection orders, and staff can manage the menu and see the orders.
 
-#  Current Implementation
-- Customer menu: Angular page showing names, prices and availability of coffees, read from PostgreSQL through the FastAPI API. Loading/error states with a Try again button.
-- Product CRUD API (`/api/products`) with validation; deleting a product archives it so it stays in order history.
-- Staff login: passwords stored as Argon2 hashes (`pwdlib`), login returns a signed token that lasts 60 minutes (`PyJWT`). Creating, changing and archiving products needs that token; reading the menu stays public.
-- Staff page (`/staff`): log in, add drinks, mark them available/unavailable and archive them.
-- CI on every push (flake8, migrations, pytest, Vitest, Angular build) and Terraform deployment to AWS EC2.
+# Current Implementation
+- Customer menu with prices and availability.
+- Basket: choose a size, milk, extras and quantity for each drink, then order them all together.
+- `cafe_rules` library, which checks each drink's choices and works out its price.
+- Staff login with hashed passwords (Argon2) and a token (JWT) that lasts 60 minutes.
+- Staff page (`/staff`) to see orders and to add, archive or change the availability of drinks.
+- CI with GitHub Actions and deployment to AWS with Terraform.
 
 # Technologies used
-Backend: Python, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL, PyJWT, pwdlib (Argon2).
-Frontend: Typescript, HTML, CSS and Angular
-Testing: Pytest and Vitest
-Deployment: GitHub Actions, Terraform, AWS EC2, Nginx, Docker (PostgreSQL)
+Frontend: Angular, TypeScript, HTML and CSS
 
-# Prerequisites
-Python 3.13, Node.js 26, npm and PostgreSQL.
+Backend: Python, FastAPI, Pydantic, SQLAlchemy, Alembic and PostgreSQL
+
+Testing: Pytest, Vitest, flake8 and ESLint
+
+Deployment: GitHub Actions, Terraform, AWS EC2, Nginx and Docker
+
+# API endpoints
+| Method | Address | What it does | Login needed |
+|---|---|---|---|
+| GET | `/api/products` | Show the menu | No |
+| GET | `/api/products/{id}` | Show one drink | No |
+| POST | `/api/products` | Add a drink | Yes |
+| PATCH | `/api/products/{id}` | Change a drink | Yes |
+| DELETE | `/api/products/{id}` | Archive a drink | Yes |
+| POST | `/api/orders/quote` | Price a drink | No |
+| POST | `/api/orders` | Place an order | No |
+| GET | `/api/orders` | See all orders | Yes |
+| POST | `/api/auth/login` | Staff login | No |
+| GET | `/api/health` | Check the API is running | No |
 
 # Running locally
-1. Copy `backend/.env.example` to `backend/.env` and fill in the database addresses and a `JWT_SECRET`.
-2. From `backend/`: `python -m alembic upgrade head`, then create the menu and a staff login with
-   `STAFF_EMAIL=you@example.com STAFF_PASSWORD=choose-one python -m app.seed`
-   (or put `STAFF_EMAIL` / `STAFF_PASSWORD` in `.env`).
-3. Start the API: `python -m uvicorn app.main:app --reload` (from `backend/`).
-4. Start the frontend: `npm start` (from `frontend/`).
+You need Python 3.13, Node.js 26 and PostgreSQL.
 
-# Addresses
-Application: http://localhost:4200
-Staff page: http://localhost:4200/staff
-Product API: http://127.0.0.1:8000/api/products
-API documentation: http://127.0.0.1:8000/docs
+1. Copy `backend/.env.example` to `backend/.env`, fill it in, and add a `STAFF_EMAIL` and `STAFF_PASSWORD`.
+2. From the `backend` folder:
+   ```
+   python -m pip install -r requirements.txt
+   python -m alembic upgrade head
+   python -m app.seed
+   python -m uvicorn app.main:app --reload
+   ```
+3. From the `frontend` folder, in a second terminal:
+   ```
+   npm ci
+   npm start
+   ```
 
-The frontend development server forwards `/api/` requests to the FastAPI on port 8000
+The app runs at http://localhost:4200 and the API documentation at http://127.0.0.1:8000/docs.
 
-# Deployed staff login
-The server makes its own random staff password on first boot, so it never passes through GitHub or Terraform.
-Connect with EC2 Instance Connect and run `sudo cat /root/staff-login.txt`.
+# Running the tests
+Run `python -m pytest` from `backend`, and `npm test` from `frontend`.
 
-# Project structure
-`backend/app/`: API routes, schemas, database models and login security.
-`backend/tests/`: backend tests.
-`frontend/`: Angular application and frontend tests.
-`infra/`: Terraform and the server setup script.
+# Deployment
+Run "App deployment" from the GitHub Actions tab, or "Destroy app stack" to remove it.
+
+The server makes its own staff password. To see it, connect with EC2 Instance Connect and run `sudo cat /root/staff-login.txt`.
