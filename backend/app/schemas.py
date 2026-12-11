@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -45,6 +47,21 @@ class OrderRequest(BaseModel):
     milk: str
     extras: list[str] = []
     quantity: int
+
+
+class OrderCreate(OrderRequest):
+    # Placing an order needs everything above, plus the customer's name.
+    customer_name: str = Field(min_length=1, max_length=100)
+
+
+class Order(OrderCreate):
+    """What the API sends back for a saved order."""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    total_cents: int
+    status: str
+    created_at: datetime
 
 
 class ProductUpdate(BaseModel):

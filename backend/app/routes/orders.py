@@ -2,19 +2,22 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.routes.products import find_product
-from app.schemas import OrderRequest
+from app.models import Order as OrderRow
+from app.routes.products import find_product, staff_only
+from app.schemas import Order, OrderCreate, OrderRequest
 from cafe_rules.rules import OrderRuleError, order_price_cents
+from sqlalchemy import select
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
 
 
-@router.post("/quote")
-def quote_order(order: OrderRequest, db: Session = Depends(get_db)):
+def price_order(db: Session, order: OrderRequest) -> int:
     """Price a drink order with the cafe_rules library."""
     product = find_product(db, order.product_id)
+    if not product.available:
+        raise HTTPException(status_code=400, detail="Drink is unavailable")
     try:
-        total = order_price_cents(
+        return order_price_cents(
             product.base_price_cents,
             order.size,
             order.milk,
@@ -24,4 +27,26 @@ def quote_order(order: OrderRequest, db: Session = Depends(get_db)):
     except OrderRuleError as error:
         # A broken cafe rule becomes a 400 error with the reason.
         raise HTTPException(status_code=400, detail=str(error))
-    return {"total_cents": total}
+
+
+@router.post("/quote")
+def quote_order(order: OrderRequest, db: Session = Depends(get_db)):
+    """Return the price of an order without saving it."""
+    return {"total_cents": price_order(db, order)}
+
+
+@router.post("", response_model=Order, status_code=201)
+def place_order(new_order: OrderCreate, db: Session = Depends(get_db)):
+    """Save an order and return it with its new id."""
+    total = price_order(db, new_order)
+    order = OrderRow(**new_order.model_dump(), total_cents=total)
+    db.add(order)
+    db.commit()
+    db.refresh(order)  # get the values the database filled in
+    return order
+
+
+@router.get("", response_model=list[Order], dependencies=staff_only)
+def list_orders(db: Session = Depends(get_db)):
+    """Return all orders in the database."""
+    return db.scalars(select(OrderRow)).all()
