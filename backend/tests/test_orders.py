@@ -45,21 +45,34 @@ def test_quantity_as_text_gives_422(client):
 
 # Place an order
 
-def test_placing_an_order_saves_it(client, db):
+LATTES = {
+    "product_id": 1, "size": "large", "milk": "oat",
+    "extras": [], "quantity": 2,
+}
+CAPPUCCINO = {
+    "product_id": 2, "size": "small", "milk": "whole",
+    "extras": [], "quantity": 1,
+}
+GOAT_MILK_LATTE = {
+    "product_id": 1, "size": "small", "milk": "goat",
+    "extras": [], "quantity": 1,
+}
+
+
+def test_one_order_can_have_many_drinks(client, db):
     response = client.post("/api/orders", json={
-        "customer_name": "Aoife", "product_id": 1, "size": "large",
-        "milk": "oat", "extras": [], "quantity": 2,
+        "customer_name": "Aoife", "items": [LATTES, CAPPUCCINO],
     })
     assert response.status_code == 201
-    assert response.json()["total_cents"] == 880
+    # 880 for the lattes + 380 for the cappuccino
+    assert response.json()["total_cents"] == 1260
     assert response.json()["status"] == "received"
     assert db.query(Order).count() == 1
 
 
-def test_order_with_unknown_milk_is_not_saved(client, db):
+def test_order_with_one_bad_drink_is_not_saved(client, db):
     response = client.post("/api/orders", json={
-        "customer_name": "Aoife", "product_id": 1, "size": "large",
-        "milk": "goat", "extras": [], "quantity": 2,
+        "customer_name": "Aoife", "items": [LATTES, GOAT_MILK_LATTE],
     })
     assert response.status_code == 400
     assert db.query(Order).count() == 0
@@ -70,22 +83,25 @@ def test_unavailable_drink_cannot_be_ordered(client, db):
     db.commit()
 
     response = client.post("/api/orders", json={
-        "customer_name": "Aoife", "product_id": 1, "size": "large",
-        "milk": "oat", "extras": [], "quantity": 2,
+        "customer_name": "Aoife", "items": [LATTES],
     })
     assert response.status_code == 400
     assert db.query(Order).count() == 0
 
 
-# Staff managing orders
-LATTE_ORDER = {
-    "customer_name": "Aoife", "product_id": 1, "size": "large",
-    "milk": "oat", "extras": [], "quantity": 2,
-}
+def test_empty_order_gives_422(client):
+    response = client.post("/api/orders", json={
+        "customer_name": "Aoife", "items": [],
+    })
+    assert response.status_code == 422
 
+
+# Staff managing orders
 
 def test_staff_can_see_orders(client, staff_headers):
-    client.post("/api/orders", json=LATTE_ORDER)
+    client.post("/api/orders", json={
+        "customer_name": "Aoife", "items": [LATTES],
+    })
     response = client.get("/api/orders", headers=staff_headers)
     assert response.status_code == 200
     assert response.json()[0]["customer_name"] == "Aoife"

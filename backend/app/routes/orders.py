@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/orders", tags=["orders"])
 
 
 def price_order(db: Session, order: OrderRequest) -> int:
-    """Price a drink order with the cafe_rules library."""
+    """Price one drink with the cafe_rules library."""
     product = find_product(db, order.product_id)
     if not product.available:
         raise HTTPException(status_code=400, detail="Drink is unavailable")
@@ -31,14 +31,14 @@ def price_order(db: Session, order: OrderRequest) -> int:
 
 @router.post("/quote")
 def quote_order(order: OrderRequest, db: Session = Depends(get_db)):
-    """Return the price of an order without saving it."""
+    """Return the price of one drink without saving it."""
     return {"total_cents": price_order(db, order)}
 
 
 @router.post("", response_model=Order, status_code=201)
 def place_order(new_order: OrderCreate, db: Session = Depends(get_db)):
     """Save an order and return it with its new id."""
-    total = price_order(db, new_order)
+    total = sum(price_order(db, item) for item in new_order.items)
     order = OrderRow(**new_order.model_dump(), total_cents=total)
     db.add(order)
     db.commit()

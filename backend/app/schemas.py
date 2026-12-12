@@ -38,7 +38,7 @@ class Token(BaseModel):
 
 
 class OrderRequest(BaseModel):
-    # What a customer sends to price a drink order.
+    # One drink, as chosen by the customer.
     # The schema checks the types; cafe_rules checks the values.
     model_config = ConfigDict(strict=True, extra="forbid")
 
@@ -49,9 +49,12 @@ class OrderRequest(BaseModel):
     quantity: int
 
 
-class OrderCreate(OrderRequest):
-    # Placing an order needs everything above, plus the customer's name.
+class OrderCreate(BaseModel):
+    # What a customer sends to place an order: a name and their drinks.
+    model_config = ConfigDict(strict=True, extra="forbid")
+
     customer_name: str = Field(min_length=1, max_length=100)
+    items: list[OrderRequest] = Field(min_length=1)
 
 
 class Order(OrderCreate):

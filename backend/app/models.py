@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import (
-    JSON, Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, func
+    JSON, Boolean, CheckConstraint, DateTime, Integer, String, func
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -37,17 +37,14 @@ class Staff(Base):
 
 
 class Order(Base):
-    """A customer's drink order, waiting to be collected."""
+    """A customer's order of one or more drinks."""
 
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     customer_name: Mapped[str] = mapped_column(String(100))
-    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
-    size: Mapped[str] = mapped_column(String(20))
-    milk: Mapped[str] = mapped_column(String(20))
-    extras: Mapped[list[str]] = mapped_column(JSON)
-    quantity: Mapped[int] = mapped_column(Integer)
+    # The list of drinks, saved together as JSON.
+    items: Mapped[list] = mapped_column(JSON)
     # The price when ordered, so later menu changes don't alter old orders.
     total_cents: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(20), default="received")
