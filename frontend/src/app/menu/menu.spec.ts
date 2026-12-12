@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { expect, it, vi } from 'vitest';
 
@@ -58,77 +58,75 @@ it('loads the menu again when Try again is clicked', async () => {
   expect(fixture.nativeElement.textContent).toContain('Latte');
 });
 
-// ORDER PRICE: the page asks the API, which uses the cafe_rules library.
+// BASKET: the page asks the API for each price, which uses the cafe_rules library.
 
-it('sends the chosen options and shows the price from the API', async () => {
+it('adds the chosen drink to the basket with its price', async () => {
   const priceOrder = vi.fn(() => of({ total_cents: 980 }));
-  const fixture = await customiseLatte({ priceOrder });
+  const fixture = await showMenu({ getProducts: () => of([latte]), priceOrder });
   const page = fixture.nativeElement;
 
+  await click(fixture, 'button.customise');
   fill(page, 'size', 'large');
   fill(page, 'milk', 'oat');
-  page.querySelector('[formControlName="extraShot"]').click();
+  await click(fixture, '[formControlName="extraShot"]');
   fill(page, 'quantity', '2');
-  page.querySelector('button.get-price').click();
-  await fixture.whenStable();
+  await click(fixture, 'button.add-to-basket');
 
   expect(priceOrder).toHaveBeenCalledWith({
     product_id: 1, size: 'large', milk: 'oat', extras: ['extra_shot'], quantity: 2,
   });
+  expect(page.textContent).toContain('2 × large Latte');
   // (350 + large 50 + oat 40 + extra shot 50) x 2
   expect(page.textContent).toContain('€9.80');
 });
 
-it('shows the reason when the API rejects the order', async () => {
+it('shows the reason when the API rejects a drink', async () => {
   const reason = 'The quantity must be a whole number from 1 to 6';
   const priceOrder = () =>
     throwError(() => new HttpErrorResponse({ status: 400, error: { detail: reason } }));
-  const fixture = await customiseLatte({ priceOrder });
-  const page = fixture.nativeElement;
+  const fixture = await showMenu({ getProducts: () => of([latte]), priceOrder });
 
-  fill(page, 'quantity', '7');
-  page.querySelector('button.get-price').click();
-  await fixture.whenStable();
+  await click(fixture, 'button.customise');
+  await click(fixture, 'button.add-to-basket');
 
-  expect(page.textContent).toContain(reason);
+  expect(fixture.nativeElement.textContent).toContain(reason);
 });
 
-// PLACING AN ORDER
+it('places one order for every drink in the basket', async () => {
+  const placeOrder = vi.fn(() => of({ id: 12, customer_name: 'Aoife', total_cents: 700 }));
+  const fixture = await showBasketWithTwoLattes(placeOrder);
 
-it('places an order and shows the order number', async () => {
-  const placeOrder = vi.fn(() =>
-    of({ id: 12, product_id: 1, customer_name: 'Aoife', total_cents: 350 }),
-  );
-  const fixture = await customiseLatte({ placeOrder });
-  const page = fixture.nativeElement;
+  fill(fixture.nativeElement, 'customerName', 'Aoife');
+  await click(fixture, 'button.place-order');
 
-  fill(page, 'customerName', 'Aoife');
-  page.querySelector('button.place-order').click();
-  await fixture.whenStable();
-
-  expect(placeOrder).toHaveBeenCalledWith({
-    customer_name: 'Aoife', product_id: 1, size: 'small', milk: 'whole', extras: [], quantity: 1,
-  });
-  expect(page.textContent).toContain('Order 12');
+  const item = { product_id: 1, size: 'small', milk: 'whole', extras: [], quantity: 1 };
+  expect(placeOrder).toHaveBeenCalledWith({ customer_name: 'Aoife', items: [item, item] });
+  expect(fixture.nativeElement.textContent).toContain('Order 12');
 });
 
 it('asks for a name before placing an order', async () => {
   const placeOrder = vi.fn();
-  const fixture = await customiseLatte({ placeOrder });
+  const fixture = await showBasketWithTwoLattes(placeOrder);
 
-  fixture.nativeElement.querySelector('button.place-order').click();
-  await fixture.whenStable();
+  await click(fixture, 'button.place-order');
 
   expect(placeOrder).not.toHaveBeenCalled();
   expect(fixture.nativeElement.textContent).toContain('Please enter your name');
 });
 
-// Shows the menu with pretend order calls, then opens the Latte's choices.
-async function customiseLatte(orderCalls: object) {
-  const fixture = await showMenu({ getProducts: () => of([latte]), ...orderCalls });
-  fixture.nativeElement.querySelector('button.customise').click();
-  await fixture.whenStable();
+async function showBasketWithTwoLattes(placeOrder: unknown) {
+  const priceOrder = () => of({ total_cents: 350 });
+  const fixture = await showMenu({ getProducts: () => of([latte]), priceOrder, placeOrder });
+  await click(fixture, 'button.customise');
+  await click(fixture, 'button.add-to-basket');
+  await click(fixture, 'button.customise');
+  await click(fixture, 'button.add-to-basket');
   return fixture;
+}
+
+async function click(fixture: ComponentFixture<Menu>, selector: string) {
+  fixture.nativeElement.querySelector(selector).click();
+  await fixture.whenStable();
 }
 
 // Set a dropdown or box to a value, like a user would.

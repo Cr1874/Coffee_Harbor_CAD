@@ -11,9 +11,11 @@ import { Staff } from './staff';
 
 const latte = { id: 1, name: 'Latte', base_price_cents: 350, available: true };
 const order = {
-  id: 12, customer_name: 'Aoife', product_id: 1, size: 'large', milk: 'oat',
-  extras: [], quantity: 2, total_cents: 880,
+  id: 12, customer_name: 'Aoife', total_cents: 880,
+  items: [{ product_id: 1, size: 'large', milk: 'oat', extras: [], quantity: 2 }],
 };
+
+// A fake Auth service that pretends to log in and out.
 
 function fakeAuth(startLoggedIn: boolean) {
   const loggedIn = signal(startLoggedIn);
@@ -23,6 +25,8 @@ function fakeAuth(startLoggedIn: boolean) {
   });
   return { loggedIn, login };
 }
+
+// A fake MenuApi service that pretends to return products and orders.
 
 function fakeApi() {
   return {

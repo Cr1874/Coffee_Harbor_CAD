@@ -4,7 +4,7 @@
     <h2 id="intro-title">Order coffee for collection</h2>
     <p>Your local Irish café, with a little Sydney sunshine.</p>
     <p class="development-note">
-      Customise a drink to see its price and order it.
+      Add your drinks to the basket, then place your order.
     </p>
   </section>
 
@@ -49,20 +49,11 @@
               Customise
             </button>
 
-            @if (placedOrder(); as order) {
-              @if (order.product_id === product.id) {
-                <p class="placed" role="status">
-                  Thanks, {{ order.customer_name }}! Order {{ order.id }} is placed.
-                  Total: {{ order.total_cents / 100 | currency: 'EUR' }}
-                </p>
-              }
-            }
-
             <!-- The choices open inside the card that was clicked.
                  Option values must match the names in backend/cafe_rules/rules.py. -->
             @if (selectedId() === product.id) {
               <form class="order-panel" [formGroup]="orderForm"
-                    (ngSubmit)="getPrice(product)">
+                    (ngSubmit)="addToBasket(product)">
                 <label>
                   Size
                   <select formControlName="size">
@@ -94,32 +85,50 @@
                   <input type="number" formControlName="quantity" min="1" max="6">
                 </label>
 
-                <button class="get-price" type="submit">Get price</button>
+                <button class="add-to-basket" type="submit">Add to basket</button>
 
-                @if (totalCents() !== null) {
-                  <p class="total" role="status">
-                    Total: {{ totalCents()! / 100 | currency: 'EUR' }}
-                  </p>
-                }
-
-                <label>
-                  Your name
-                  <input type="text" formControlName="customerName" maxlength="100">
-                </label>
-
-                <button class="place-order" type="button"
-                        (click)="placeOrder(product)">
-                  Place order
-                </button>
-
-                @if (orderError()) {
-                  <p class="error" role="alert">{{ orderError() }}</p>
+                @if (drinkError()) {
+                  <p class="error" role="alert">{{ drinkError() }}</p>
                 }
               </form>
             }
           </article>
         }
       </div>
+    }
+
+    @if (basket().length > 0) {
+      <form class="basket" [formGroup]="basketForm" (ngSubmit)="placeOrder()">
+        <h3>Your basket</h3>
+
+        @for (line of basket(); track line) {
+          <div class="basket-line">
+            <span>{{ line.item.quantity }} × {{ line.item.size }} {{ line.name }}</span>
+            <span>{{ line.total_cents / 100 | currency: 'EUR' }}</span>
+            <button type="button" (click)="removeFromBasket(line)">Remove</button>
+          </div>
+        }
+
+        <p class="total">Total: {{ basketTotal() / 100 | currency: 'EUR' }}</p>
+
+        <label>
+          Your name
+          <input type="text" formControlName="customerName" maxlength="100">
+        </label>
+
+        <button class="place-order" type="submit">Place order</button>
+
+        @if (basketError()) {
+          <p class="error" role="alert">{{ basketError() }}</p>
+        }
+      </form>
+    }
+
+    @if (placedOrder(); as order) {
+      <p class="placed" role="status">
+        Thanks, {{ order.customer_name }}! Order {{ order.id }} is placed.
+        Total: {{ order.total_cents / 100 | currency: 'EUR' }}
+      </p>
     }
 
     <p class="menu-note">All prices in EUR.</p>

@@ -41,7 +41,7 @@
           <tr>
             <th scope="col">Order</th>
             <th scope="col">Customer</th>
-            <th scope="col">Drink</th>
+            <th scope="col">Drinks</th>
             <th scope="col">Total</th>
           </tr>
         </thead>
@@ -51,10 +51,15 @@
               <td>{{ order.id }}</td>
               <td>{{ order.customer_name }}</td>
               <td>
-                {{ order.quantity }} × {{ order.size }} {{ drinkName(order.product_id) }},
-                {{ order.milk }} milk
-                @for (extra of order.extras; track $index) {
-                  + {{ extra.replace('_', ' ') }}
+                <!-- Display each item in the order -->
+                @for (item of order.items; track $index) {
+                  <div>
+                    {{ item.quantity }} × {{ item.size }} {{ drinkName(item.product_id) }},
+                    {{ item.milk }} milk
+                    @for (extra of item.extras; track $index) {
+                      + {{ extra.replace('_', ' ') }}
+                    }
+                  </div>
                 }
               </td>
               <td>{{ order.total_cents / 100 | currency: 'EUR' }}</td>
