@@ -9,6 +9,7 @@ import { Auth } from './auth';
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(Auth);
   const token = auth.token();
+  // A request can't be changed, so send a copy with the token added.
   const sent = token
     ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : request;
@@ -19,6 +20,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
       if (error.status === 401 && !request.url.endsWith('/api/auth/login')) {
         auth.logout();
       }
+      // Pass the error on, so the page can still show a message.
       return throwError(() => error);
     }),
   );

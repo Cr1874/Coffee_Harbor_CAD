@@ -22,6 +22,8 @@ class Base(DeclarativeBase):
 def get_db():
     """Give each request its own database session and always close it."""
     db = SessionLocal()
+    # yield hands the session to the route. The finally part runs after
+    # the request is finished, even if it failed.
     try:
         yield db
     finally:

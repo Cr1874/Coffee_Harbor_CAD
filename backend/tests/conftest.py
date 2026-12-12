@@ -20,6 +20,7 @@ os.environ["JWT_SECRET"] = "test-secret-at-least-32-bytes-long"
 @pytest.fixture
 def db():
     """Fresh tables with the starting menu and one staff login."""
+    # Code before yield sets up each test; code after it cleans up.
     Base.metadata.create_all(test_engine)
     session = TestSession()
     seed_products(session)
@@ -34,6 +35,7 @@ def db():
 @pytest.fixture
 def client(db):
     """A test client whose requests use the test database."""
+    # Swap the real database for the test one while the test runs.
     app.dependency_overrides[get_db] = lambda: db
     with TestClient(app) as test_client:
         yield test_client

@@ -42,6 +42,7 @@ def test_login_ignores_capital_letters_in_email(client):
 
 
 def test_password_is_not_saved_as_plain_text(db):
+    # Read the staff row straight from the database.
     staff = db.get(Staff, 1)
     assert staff.password_hash != "correct-horse"
 
@@ -78,6 +79,7 @@ def test_made_up_token_is_rejected(client):
 
 def test_expired_token_is_rejected(client, monkeypatch):
     # Pretend tokens last -1 minutes, so the new token is already expired.
+    # monkeypatch changes the value for this test only.
     monkeypatch.setattr(security, "TOKEN_MINUTES", -1)
     response = client.post(
         "/api/auth/login",

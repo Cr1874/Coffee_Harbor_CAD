@@ -11,6 +11,7 @@ import { Auth } from './auth';
 beforeEach(() => {
   sessionStorage.clear();
   TestBed.configureTestingModule({
+    // provideHttpClientTesting catches requests, so no real server is needed.
     providers: [provideHttpClient(), provideHttpClientTesting()],
   });
 });
@@ -26,6 +27,7 @@ it('stores the token after logging in', () => {
     email: 'staff@harbour.ie',
     password: 'correct-horse',
   });
+  // flush sends back a pretend reply from the server.
   request.flush({ access_token: 'abc', token_type: 'bearer' });
 
   expect(auth.loggedIn()).toBe(true);

@@ -16,7 +16,6 @@ ALGORITHM = "HS256"
 
 # Argon2 is slow on purpose, which makes guessing passwords expensive.
 password_hasher = PasswordHash.recommended()
-# Reads "Authorization: Bearer <token>"; a missing header is already a 401.
 bearer = HTTPBearer()
 
 
@@ -41,6 +40,7 @@ def find_staff(db: Session, email: str) -> Staff | None:
 def create_access_token(email: str) -> str:
     """A signed token that proves who logged in, valid for an hour."""
     expires = datetime.now(timezone.utc) + timedelta(minutes=TOKEN_MINUTES)
+    # "sub" is who the token belongs to, "exp" is when it stops working.
     return jwt.encode(
         {"sub": email, "exp": expires},
         os.environ["JWT_SECRET"],
@@ -58,6 +58,7 @@ def require_staff(
         detail="Staff login required",
         headers={"WWW-Authenticate": "Bearer"},
     )
+    # jwt.decode checks the signature and the expiry time.
     try:
         claims = jwt.decode(
             credentials.credentials,

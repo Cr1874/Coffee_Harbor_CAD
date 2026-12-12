@@ -27,6 +27,7 @@ function fakeAuth(startLoggedIn: boolean) {
 }
 
 // A fake MenuApi service that pretends to return products and orders.
+// vi.fn is a pretend function that remembers how it was called.
 
 function fakeApi() {
   return {
@@ -54,6 +55,7 @@ async function showStaff(auth: object, api: object) {
 function fill(page: HTMLElement, selector: string, value: string) {
   const input = page.querySelector(selector) as HTMLInputElement;
   input.value = value;
+  // dispatchEvent tells Angular the value has changed.
   input.dispatchEvent(new Event('input'));
 }
 

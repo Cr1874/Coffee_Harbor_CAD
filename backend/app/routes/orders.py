@@ -38,6 +38,7 @@ def quote_order(order: OrderRequest, db: Session = Depends(get_db)):
 @router.post("", response_model=Order, status_code=201)
 def place_order(new_order: OrderCreate, db: Session = Depends(get_db)):
     """Save an order and return it with its new id."""
+    # Price every drink in the order and add them up.
     total = sum(price_order(db, item) for item in new_order.items)
     order = OrderRow(**new_order.model_dump(), total_cents=total)
     db.add(order)

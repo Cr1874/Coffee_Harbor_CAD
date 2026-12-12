@@ -15,9 +15,11 @@ const latte = { id: 1, name: 'Latte', base_price_cents: 350, available: true };
 async function showMenu(fakeApi: object) {
   TestBed.configureTestingModule({
     imports: [Menu],
+    // useValue swaps the real MenuApi for the pretend one.
     providers: [{ provide: MenuApi, useValue: fakeApi }],
   });
   const fixture = TestBed.createComponent(Menu);
+  // whenStable waits until Angular has finished updating the page.
   await fixture.whenStable();
   return fixture;
 }
@@ -61,6 +63,7 @@ it('loads the menu again when Try again is clicked', async () => {
 // BASKET: the page asks the API for each price, which uses the cafe_rules library.
 
 it('adds the chosen drink to the basket with its price', async () => {
+  // vi.fn is a pretend function that remembers how it was called.
   const priceOrder = vi.fn(() => of({ total_cents: 980 }));
   const fixture = await showMenu({ getProducts: () => of([latte]), priceOrder });
   const page = fixture.nativeElement;
@@ -133,6 +136,7 @@ async function click(fixture: ComponentFixture<Menu>, selector: string) {
 function fill(page: HTMLElement, name: string, value: string) {
   const field = page.querySelector(`[formControlName="${name}"]`) as HTMLInputElement;
   field.value = value;
+  // dispatchEvent tells Angular the value has changed.
   field.dispatchEvent(new Event('input'));
   field.dispatchEvent(new Event('change'));
 }

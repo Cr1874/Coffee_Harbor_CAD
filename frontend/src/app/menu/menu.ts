@@ -15,6 +15,7 @@ export class Menu implements OnInit {
   private readonly api = inject(MenuApi);
   private readonly forms = inject(FormBuilder);
 
+  // A signal is a value the page watches: when it changes, the page updates.
   // State shown by the template: the drinks, a loading flag and any error.
   protected readonly products = signal<MenuItem[]>([]);
   protected readonly loading = signal(true);
@@ -26,6 +27,8 @@ export class Menu implements OnInit {
 
   // The drinks chosen so far, their total, any error and the placed order.
   protected readonly basket = signal<BasketLine[]>([]);
+  // computed works the total out again whenever the basket changes,
+  // and reduce adds up the price of every line.
   protected readonly basketTotal = computed(() =>
     this.basket().reduce((total, line) => total + line.total_cents, 0),
   );
@@ -79,6 +82,7 @@ export class Menu implements OnInit {
     this.api.priceOrder(item).subscribe({
       next: (quote) => {
         const line = { name: product.name, total_cents: quote.total_cents, item };
+        // Make a new list: the old lines plus the new one on the end.
         this.basket.update((lines) => [...lines, line]);
         this.selectedId.set(null); // close the choices
       },
@@ -87,6 +91,7 @@ export class Menu implements OnInit {
   }
 
   protected removeFromBasket(line: BasketLine): void {
+    // Keep every line except the one being removed.
     this.basket.update((lines) => lines.filter((other) => other !== line));
   }
 

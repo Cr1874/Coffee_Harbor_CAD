@@ -20,6 +20,7 @@ export class Auth {
 
   login(email: string, password: string): Observable<TokenResponse> {
     return this.http.post<TokenResponse>('/api/auth/login', { email, password }).pipe(
+      // tap saves the token without changing what login() sends back.
       tap((response) => {
         sessionStorage.setItem(TOKEN_KEY, response.access_token);
         this.token.set(response.access_token);

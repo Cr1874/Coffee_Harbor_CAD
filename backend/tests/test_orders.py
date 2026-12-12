@@ -79,6 +79,7 @@ def test_order_with_one_bad_drink_is_not_saved(client, db):
 
 
 def test_unavailable_drink_cannot_be_ordered(client, db):
+    # Mark the Latte unavailable straight in the database.
     db.get(Product, 1).available = False
     db.commit()
 

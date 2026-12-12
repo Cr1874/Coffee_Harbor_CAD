@@ -1,7 +1,7 @@
 name: App deployment
 
 on:
-  workflow_dispatch: # run by hand from the Actions tab (made automatic on Thu)
+  workflow_dispatch: # run by hand from the Actions tab
 
 env:
   STATE_FILE: "terraform.tfstate"
