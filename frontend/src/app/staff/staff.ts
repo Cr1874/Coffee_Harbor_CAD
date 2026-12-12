@@ -12,7 +12,6 @@ const SAVE_ERROR = 'Could not save the change. Please try again.';
   selector: 'app-staff',
   imports: [CurrencyPipe, ReactiveFormsModule],
   templateUrl: './staff.html',
-  styleUrl: './staff.css',
 })
 export class Staff implements OnInit {
   protected readonly auth = inject(Auth);

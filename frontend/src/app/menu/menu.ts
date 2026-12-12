@@ -10,7 +10,6 @@ import { BasketLine, MenuItem, Order, OrderRequest } from './items';
   selector: 'app-menu',
   imports: [CurrencyPipe, ReactiveFormsModule],
   templateUrl: './menu.html',
-  styleUrl: './menu.css',
 })
 export class Menu implements OnInit {
   private readonly api = inject(MenuApi);

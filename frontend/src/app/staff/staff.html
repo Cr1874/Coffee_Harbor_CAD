@@ -1,42 +1,53 @@
-<div class="page-shell staff">
-  @if (!auth.loggedIn()) {
-    <section class="panel" aria-labelledby="login-title">
-      <h2 id="login-title">Staff login</h2>
-      <form class="login" [formGroup]="loginForm" (ngSubmit)="logIn()">
-        <label for="email">Email</label>
-        <input id="email" type="email" formControlName="email" autocomplete="username" />
+@if (!auth.loggedIn()) {
+  <div class="row justify-content-center">
+    <section class="col-md-6 col-lg-4" aria-labelledby="login-title">
+      <div class="card">
+        <div class="card-body">
+          <h2 id="login-title" class="card-title">Staff login</h2>
+          <form class="login" [formGroup]="loginForm" (ngSubmit)="logIn()">
+            <div class="mb-3">
+              <label class="form-label" for="email">Email</label>
+              <input class="form-control" id="email" type="email" formControlName="email"
+                     autocomplete="username" />
+            </div>
 
-        <label for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          formControlName="password"
-          autocomplete="current-password"
-        />
+            <div class="mb-3">
+              <label class="form-label" for="password">Password</label>
+              <input class="form-control" id="password" type="password"
+                     formControlName="password" autocomplete="current-password" />
+            </div>
 
-        @if (loginError()) {
-          <p class="error" role="alert">{{ loginError() }}</p>
-        }
-        <button type="submit">Log in</button>
-      </form>
+            @if (loginError()) {
+              <div class="alert alert-danger" role="alert">{{ loginError() }}</div>
+            }
+            <button class="btn btn-success w-100" type="submit">Log in</button>
+          </form>
+        </div>
+      </div>
     </section>
-  } @else {
-    <section aria-labelledby="manage-title">
-      <div class="manage-heading">
-        <h2 id="manage-title">Staff page</h2>
-        <button type="button" (click)="auth.logout()">Log out</button>
-      </div>
+  </div>
+} @else {
+  <section aria-labelledby="manage-title">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 id="manage-title" class="mb-0">Staff page</h2>
+      <button class="btn btn-outline-secondary" type="button" (click)="auth.logout()">
+        Log out
+      </button>
+    </div>
 
-      @if (error()) {
-        <p class="error" role="alert">{{ error() }}</p>
-      }
+    @if (error()) {
+      <div class="alert alert-danger" role="alert">{{ error() }}</div>
+    }
 
-      <div class="manage-heading">
-        <h3>Orders</h3>
-        <button type="button" (click)="loadOrders()">Refresh orders</button>
-      </div>
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+      <h3 class="mb-0">Orders</h3>
+      <button class="btn btn-sm btn-outline-success" type="button" (click)="loadOrders()">
+        Refresh orders
+      </button>
+    </div>
 
-      <table>
+    <div class="table-responsive">
+      <table class="table align-middle">
         <thead>
           <tr>
             <th scope="col">Order</th>
@@ -51,7 +62,6 @@
               <td>{{ order.id }}</td>
               <td>{{ order.customer_name }}</td>
               <td>
-                <!-- Display each item in the order -->
                 @for (item of order.items; track $index) {
                   <div>
                     {{ item.quantity }} × {{ item.size }} {{ drinkName(item.product_id) }},
@@ -71,10 +81,12 @@
           }
         </tbody>
       </table>
+    </div>
 
-      <h3>Manage the menu</h3>
+    <h3 class="mt-4">Manage the menu</h3>
 
-      <table>
+    <div class="table-responsive">
+      <table class="table align-middle">
         <thead>
           <tr>
             <th scope="col">Drink</th>
@@ -89,15 +101,21 @@
               <td>{{ product.name }}</td>
               <td>{{ product.base_price_cents / 100 | currency: 'EUR' }}</td>
               <td>
-                <span class="availability" [class.unavailable]="!product.available">
+                <span class="badge rounded-pill"
+                      [class.text-bg-success]="product.available"
+                      [class.text-bg-secondary]="!product.available">
                   {{ product.available ? 'Available' : 'Unavailable' }}
                 </span>
               </td>
-              <td class="actions">
-                <button class="toggle" type="button" (click)="toggleAvailable(product)">
+              <td class="text-end text-nowrap">
+                <button class="toggle btn btn-sm btn-outline-success me-2" type="button"
+                        (click)="toggleAvailable(product)">
                   {{ product.available ? 'Mark unavailable' : 'Mark available' }}
                 </button>
-                <button class="archive" type="button" (click)="archive(product)">Archive</button>
+                <button class="btn btn-sm btn-outline-danger" type="button"
+                        (click)="archive(product)">
+                  Archive
+                </button>
               </td>
             </tr>
           } @empty {
@@ -107,22 +125,36 @@
           }
         </tbody>
       </table>
+    </div>
 
-      <form class="add-product panel" [formGroup]="addForm" (ngSubmit)="addProduct()">
-        <h3>Add a drink</h3>
-        <label for="new-name">Name</label>
-        <input id="new-name" type="text" formControlName="name" maxlength="100" />
+    <div class="row">
+      <div class="col-md-6 col-lg-4">
+        <form class="add-product card" [formGroup]="addForm" (ngSubmit)="addProduct()">
+          <div class="card-body">
+            <h3 class="card-title">Add a drink</h3>
 
-        <label for="new-price">Price (€)</label>
-        <input id="new-price" type="number" formControlName="price" min="0" step="0.01" />
+            <div class="mb-3">
+              <label class="form-label" for="new-name">Name</label>
+              <input class="form-control" id="new-name" type="text" formControlName="name"
+                     maxlength="100" />
+            </div>
 
-        <label class="checkbox">
-          <input type="checkbox" formControlName="available" />
-          Available now
-        </label>
+            <div class="mb-3">
+              <label class="form-label" for="new-price">Price (€)</label>
+              <input class="form-control" id="new-price" type="number" formControlName="price"
+                     min="0" step="0.01" />
+            </div>
 
-        <button type="submit">Add drink</button>
-      </form>
-    </section>
-  }
-</div>
+            <div class="form-check mb-3">
+              <input class="form-check-input" id="new-available" type="checkbox"
+                     formControlName="available" />
+              <label class="form-check-label" for="new-available">Available now</label>
+            </div>
+
+            <button class="btn btn-success w-100" type="submit">Add drink</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+}

@@ -1,136 +1,163 @@
-<div class="page-shell">
-  <section class="intro" aria-labelledby="intro-title">
-    <p class="eyebrow">IRISH ROOTS · HARBOUR SOUL</p>
-    <h2 id="intro-title">Order coffee for collection</h2>
-    <p>Your local Irish café, with a little Sydney sunshine.</p>
-    <p class="development-note">
-      Add your drinks to the basket, then place your order.
-    </p>
-  </section>
+<section class="py-3" aria-labelledby="intro-title">
+  <p class="text-success text-uppercase small fw-bold">IRISH ROOTS · HARBOUR SOUL</p>
+  <h2 id="intro-title" class="display-5">Order coffee for collection</h2>
+  <p class="lead">Your local Irish café, with a little Sydney sunshine.</p>
+  <p class="text-body-secondary">Add your drinks to the basket, then place your order.</p>
+</section>
 
-  <section id="coffee-menu" aria-labelledby="menu-title">
-    <div class="menu-heading">
-      <h2 id="menu-title">Our coffee</h2>
-      <p>Freshly made to order</p>
+<section id="coffee-menu" class="pt-3" aria-labelledby="menu-title">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h2 id="menu-title" class="mb-0">Our coffee</h2>
+    <p class="text-body-secondary mb-0">Freshly made to order</p>
+  </div>
+
+  <!-- Show the current state of the API request. -->
+  @if (loading()) {
+    <p role="status">Loading the menu...</p>
+  } @else if (error()) {
+    <div class="alert alert-danger" role="alert">{{ error() }}</div>
+    <button class="retry btn btn-outline-danger" type="button" (click)="loadMenu()">
+      Try again
+    </button>
+  } @else if (products().length === 0) {
+    <p>No drinks are available right now.</p>
+  } @else {
+    <!-- Bootstrap grid: 1 card per row on phones, 2 on tablets, 3 on laptops. -->
+    <div class="row g-4 align-items-start">
+      @for (product of products(); track product.id) {
+        <div class="col-md-6 col-lg-4">
+          <article class="card">
+            <div class="card-body">
+              <h3 class="card-title">{{ product.name }}</h3>
+
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fs-5 fw-bold">
+                  {{ product.base_price_cents / 100 | currency: 'EUR' }}
+                </span>
+                <span class="badge rounded-pill"
+                      [class.text-bg-success]="product.available"
+                      [class.text-bg-secondary]="!product.available">
+                  {{ product.available ? 'Available' : 'Unavailable' }}
+                </span>
+              </div>
+
+              <button class="customise btn btn-outline-success w-100" type="button"
+                      [disabled]="!product.available"
+                      (click)="customise(product)">
+                Customise
+              </button>
+
+              <!-- The choices open inside the card that was clicked.
+                   Option values must match the names in backend/cafe_rules/rules.py. -->
+              @if (selectedId() === product.id) {
+                <form class="mt-3" [formGroup]="orderForm" (ngSubmit)="addToBasket(product)">
+                  <div class="mb-3">
+                    <label class="form-label" for="size">Size</label>
+                    <select class="form-select" id="size" formControlName="size">
+                      <option value="small">Small</option>
+                      <option value="medium">Medium</option>
+                      <option value="large">Large</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label" for="milk">Milk</label>
+                    <select class="form-select" id="milk" formControlName="milk">
+                      <option value="whole">Whole</option>
+                      <option value="skimmed">Skimmed</option>
+                      <option value="oat">Oat</option>
+                      <option value="soya">Soya</option>
+                    </select>
+                  </div>
+
+                  <fieldset class="mb-3">
+                    <legend class="form-label fs-6">Extras</legend>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="extra-shot"
+                             formControlName="extraShot">
+                      <label class="form-check-label" for="extra-shot">Extra shot</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="vanilla"
+                             formControlName="vanilla">
+                      <label class="form-check-label" for="vanilla">Vanilla syrup</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="caramel"
+                             formControlName="caramel">
+                      <label class="form-check-label" for="caramel">Caramel syrup</label>
+                    </div>
+                  </fieldset>
+
+                  <div class="mb-3">
+                    <label class="form-label" for="quantity">Quantity (1 to 6)</label>
+                    <input class="form-control" type="number" id="quantity"
+                           formControlName="quantity" min="1" max="6">
+                  </div>
+
+                  <button class="add-to-basket btn btn-success w-100" type="submit">
+                    Add to basket
+                  </button>
+
+                  @if (drinkError()) {
+                    <div class="alert alert-danger mt-3 mb-0" role="alert">{{ drinkError() }}</div>
+                  }
+                </form>
+              }
+            </div>
+          </article>
+        </div>
+      }
     </div>
+  }
 
-    <!-- Show the current state of the API request. -->
-    @if (loading()) {
-      <p role="status">Loading the menu...</p>
-    } @else if (error()) {
-      <p class="error" role="alert">{{ error() }}</p>
-      <button class="retry" type="button" (click)="loadMenu()">
-        Try again
-      </button>
-    } @else if (products().length === 0) {
-      <p>No drinks are available right now.</p>
-    } @else {
-      <div class="menu-items">
-        <!-- Each API product gets its own card. -->
-        @for (product of products(); track product.id) {
-          <article class="menu-item">
-            <div class="drink-photo" aria-hidden="true">Drink photo</div>
+  @if (basket().length > 0) {
+    <div class="row mt-4">
+      <div class="col-lg-6">
+        <form class="card" [formGroup]="basketForm" (ngSubmit)="placeOrder()">
+          <div class="card-body">
+            <h3 class="card-title">Your basket</h3>
 
-            <h3>{{ product.name }}</h3>
+            <ul class="list-group list-group-flush mb-3">
+              @for (line of basket(); track line) {
+                <li class="list-group-item d-flex align-items-center gap-3 px-0">
+                  <span class="me-auto">
+                    {{ line.item.quantity }} × {{ line.item.size }} {{ line.name }}
+                  </span>
+                  <span>{{ line.total_cents / 100 | currency: 'EUR' }}</span>
+                  <button class="btn btn-sm btn-outline-danger" type="button"
+                          (click)="removeFromBasket(line)">
+                    Remove
+                  </button>
+                </li>
+              }
+            </ul>
 
-            <div class="price-row">
-              <p class="price">
-                {{ product.base_price_cents / 100 | currency: 'EUR' }}
-              </p>
-              <span class="availability"
-                    [class.unavailable]="!product.available">
-                {{ product.available ? 'Available' : 'Unavailable' }}
-              </span>
+            <p class="fs-5 fw-bold">Total: {{ basketTotal() / 100 | currency: 'EUR' }}</p>
+
+            <div class="mb-3">
+              <label class="form-label" for="customer-name">Your name</label>
+              <input class="form-control" type="text" id="customer-name"
+                     formControlName="customerName" maxlength="100">
             </div>
 
-            <button class="customise" type="button"
-                    [disabled]="!product.available"
-                    (click)="customise(product)">
-              Customise
-            </button>
+            <button class="place-order btn btn-success w-100" type="submit">Place order</button>
 
-            <!-- The choices open inside the card that was clicked.
-                 Option values must match the names in backend/cafe_rules/rules.py. -->
-            @if (selectedId() === product.id) {
-              <form class="order-panel" [formGroup]="orderForm"
-                    (ngSubmit)="addToBasket(product)">
-                <label>
-                  Size
-                  <select formControlName="size">
-                    <option value="small">Small</option>
-                    <option value="medium">Medium</option>
-                    <option value="large">Large</option>
-                  </select>
-                </label>
-
-                <label>
-                  Milk
-                  <select formControlName="milk">
-                    <option value="whole">Whole</option>
-                    <option value="skimmed">Skimmed</option>
-                    <option value="oat">Oat</option>
-                    <option value="soya">Soya</option>
-                  </select>
-                </label>
-
-                <fieldset>
-                  <legend>Extras</legend>
-                  <label><input type="checkbox" formControlName="extraShot"> Extra shot</label>
-                  <label><input type="checkbox" formControlName="vanilla"> Vanilla syrup</label>
-                  <label><input type="checkbox" formControlName="caramel"> Caramel syrup</label>
-                </fieldset>
-
-                <label>
-                  Quantity (1 to 6)
-                  <input type="number" formControlName="quantity" min="1" max="6">
-                </label>
-
-                <button class="add-to-basket" type="submit">Add to basket</button>
-
-                @if (drinkError()) {
-                  <p class="error" role="alert">{{ drinkError() }}</p>
-                }
-              </form>
+            @if (basketError()) {
+              <div class="alert alert-danger mt-3 mb-0" role="alert">{{ basketError() }}</div>
             }
-          </article>
-        }
-      </div>
-    }
-
-    @if (basket().length > 0) {
-      <form class="basket" [formGroup]="basketForm" (ngSubmit)="placeOrder()">
-        <h3>Your basket</h3>
-
-        @for (line of basket(); track line) {
-          <div class="basket-line">
-            <span>{{ line.item.quantity }} × {{ line.item.size }} {{ line.name }}</span>
-            <span>{{ line.total_cents / 100 | currency: 'EUR' }}</span>
-            <button type="button" (click)="removeFromBasket(line)">Remove</button>
           </div>
-        }
+        </form>
+      </div>
+    </div>
+  }
 
-        <p class="total">Total: {{ basketTotal() / 100 | currency: 'EUR' }}</p>
+  @if (placedOrder(); as order) {
+    <div class="alert alert-success mt-4" role="status">
+      Thanks, {{ order.customer_name }}! Order {{ order.id }} is placed.
+      Total: {{ order.total_cents / 100 | currency: 'EUR' }}
+    </div>
+  }
 
-        <label>
-          Your name
-          <input type="text" formControlName="customerName" maxlength="100">
-        </label>
-
-        <button class="place-order" type="submit">Place order</button>
-
-        @if (basketError()) {
-          <p class="error" role="alert">{{ basketError() }}</p>
-        }
-      </form>
-    }
-
-    @if (placedOrder(); as order) {
-      <p class="placed" role="status">
-        Thanks, {{ order.customer_name }}! Order {{ order.id }} is placed.
-        Total: {{ order.total_cents / 100 | currency: 'EUR' }}
-      </p>
-    }
-
-    <p class="menu-note">All prices in EUR.</p>
-  </section>
-</div>
+  <p class="text-body-secondary small mt-4">All prices in EUR.</p>
+</section>
