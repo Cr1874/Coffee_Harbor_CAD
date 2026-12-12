@@ -7,11 +7,11 @@ CA for the Cloud Application Development module. The application is for a brand 
 - Basket: choose a size, milk, extras and quantity for each drink, then order them all together.
 - `cafe_rules` library, which checks each drink's choices and works out its price.
 - Staff login with hashed passwords (Argon2) and a token (JWT) that lasts 60 minutes.
-- Staff page (`/staff`) to see orders and to add, archive or change the availability of drinks.
+- Staff page (`/staff`) to see orders, mark them ready or collected, and add, archive or change the availability of drinks.
 - CI with GitHub Actions and deployment to AWS with Terraform.
 
 # Technologies used
-Frontend: Angular, TypeScript, HTML and CSS
+Frontend: Angular, TypeScript, HTML, CSS and Bootstrap
 
 Backend: Python, FastAPI, Pydantic, SQLAlchemy, Alembic and PostgreSQL
 
@@ -30,6 +30,7 @@ Deployment: GitHub Actions, Terraform, AWS EC2, Nginx and Docker
 | POST | `/api/orders/quote` | Price a drink | No |
 | POST | `/api/orders` | Place an order | No |
 | GET | `/api/orders` | See all orders | Yes |
+| PATCH | `/api/orders/{id}` | Change an order's status | Yes |
 | POST | `/api/auth/login` | Staff login | No |
 | GET | `/api/health` | Check the API is running | No |
 
