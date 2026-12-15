@@ -27,7 +27,7 @@ function fakeAuth(startLoggedIn: boolean) {
 }
 
 // A fake MenuApi service that pretends to return products and orders.
-// vi.fn is a pretend function that remembers how it was called.
+// vi.fn is a pretend function that records every call to it.
 
 function fakeApi() {
   return {

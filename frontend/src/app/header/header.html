@@ -1,0 +1,24 @@
+<!-- navbar-expand keeps the two links side by side on every screen, so no menu button is needed. -->
+<header class="navbar navbar-expand site-header mb-4">
+  <div class="container">
+    <h1 class="m-0">
+      <a class="navbar-brand d-flex align-items-center gap-2 fs-3 fw-semibold" routerLink="/">
+        <!-- A takeaway coffee cup, drawn with lines: steam, the lid, the cup and its paper sleeve. -->
+        <svg class="logo" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 5c-1-1 1-2 0-3M14 5c-1-1 1-2 0-3" />
+          <path d="M7.5 9 8.5 7h7l1 2" />
+          <line x1="6" y1="9" x2="18" y2="9" />
+          <path d="M7 9l1.3 13h7.4L17 9" />
+          <polygon points="7.4,13 16.6,13 16.2,17 7.8,17" fill="currentColor" />
+        </svg>
+        Harbour Coffee
+      </a>
+    </h1>
+
+    <nav class="navbar-nav gap-3" aria-label="Main navigation">
+      <a class="nav-link fw-semibold" routerLink="/" fragment="coffee-menu">Menu</a>
+      <a class="nav-link fw-semibold" routerLink="/staff">Staff</a>
+    </nav>
+  </div>
+</header>

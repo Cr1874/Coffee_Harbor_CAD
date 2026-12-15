@@ -30,7 +30,7 @@ def test_extras_are_added():
 # choice rules: unknown size, milk, or extra is rejected
 
 def test_unknown_size_is_rejected():
-    # pytest.raises: the test passes only if this line raises the error.
+    # With pytest.raises, the test passes only if this line raises the error.
     with pytest.raises(OrderRuleError, match="size"):
         order_price_cents(LATTE, "huge", "oat", [], 1)
 

@@ -1,12 +1,76 @@
-/* Bootstrap loads before this file (see angular.json),
-   so these lines change its page colours and fonts. */
+/* Bootstrap loads before this file (see angular.json), so these lines change
+   its colours and fonts. The two fonts come from Google Fonts in index.html. */
 :root {
-  --bs-body-bg: #f6f0e6;
-  --bs-body-color: #183443;
-  --bs-body-font-family: Arial, sans-serif;
+  --bs-body-bg: #f6efe4;
+  --bs-body-color: #493e32;
+  --bs-body-font-family: Inter, Arial, sans-serif;
+  --bs-border-color: #e3d8c8;
+
+  --light-creme: #fcf7ef;
+  --coffee: #493e32;
+  --blood-orange: #c8452a;
+  --dark-orange: #a5351f;
 }
 
 h1, h2, h3 {
-  font-family: Georgia, serif;
-  font-weight: normal;
+  font-weight: 500;
+}
+
+/* Makes one word in a heading italic serif, like "coffee" in "Our coffee". */
+.accent {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 400;
+}
+
+.logo {
+  color: var(--blood-orange);
+}
+
+/* The bar at the top is coffee brown with white text. */
+.site-header {
+  background-color: var(--coffee);
+  --bs-navbar-brand-color: #fff;
+  --bs-navbar-brand-hover-color: #fff;
+  --bs-navbar-color: #fff;
+  --bs-navbar-hover-color: var(--light-creme);
+}
+
+/* Cards and boxes use a lighter creme than the page. */
+
+.card {
+  --bs-card-bg: var(--light-creme);
+}
+
+.form-control, .form-select {
+  background-color: var(--light-creme);
+}
+
+.form-check-input:checked {
+  background-color: var(--coffee);
+  border-color: var(--coffee);
+}
+
+.btn {
+  --bs-btn-border-radius: 12px;
+}
+
+/* Main buttons, like Add to basket, are blood orange. Bootstrap's primary
+   buttons are blue, so each state needs the new colour. */
+.btn-primary {
+  --bs-btn-bg: var(--blood-orange);
+  --bs-btn-border-color: var(--blood-orange);
+  --bs-btn-hover-bg: var(--dark-orange);
+  --bs-btn-hover-border-color: var(--dark-orange);
+  --bs-btn-active-bg: var(--dark-orange);
+  --bs-btn-active-border-color: var(--dark-orange);
+}
+
+/* Smaller buttons, like Customise, are coffee brown outlines. */
+.btn-outline-dark {
+  --bs-btn-color: var(--coffee);
+  --bs-btn-border-color: var(--coffee);
+  --bs-btn-hover-bg: var(--coffee);
+  --bs-btn-hover-border-color: var(--coffee);
+  --bs-btn-active-bg: var(--coffee);
+  --bs-btn-active-border-color: var(--coffee);
 }

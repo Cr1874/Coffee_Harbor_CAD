@@ -63,7 +63,7 @@ it('loads the menu again when Try again is clicked', async () => {
 // BASKET: the page asks the API for each price, which uses the cafe_rules library.
 
 it('adds the chosen drink to the basket with its price', async () => {
-  // vi.fn is a pretend function that remembers how it was called.
+  // vi.fn is a pretend function that records every call to it.
   const priceOrder = vi.fn(() => of({ total_cents: 980 }));
   const fixture = await showMenu({ getProducts: () => of([latte]), priceOrder });
   const page = fixture.nativeElement;

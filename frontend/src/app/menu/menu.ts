@@ -15,7 +15,7 @@ export class Menu implements OnInit {
   private readonly api = inject(MenuApi);
   private readonly forms = inject(FormBuilder);
 
-  // A signal is a value the page watches: when it changes, the page updates.
+  // A signal holds a value. When the value changes, Angular updates the page.
   // State shown by the template: the drinks, a loading flag and any error.
   protected readonly products = signal<MenuItem[]>([]);
   protected readonly loading = signal(true);
@@ -23,6 +23,9 @@ export class Menu implements OnInit {
 
   // Which drink's choices are open, and any error with them.
   protected readonly selectedId = signal<number | null>(null);
+  protected readonly selectedProduct = computed(() =>
+    this.products().find((product) => product.id === this.selectedId()),
+  );
   protected readonly drinkError = signal('');
 
   // The drinks chosen so far, their total, any error and the placed order.
@@ -82,7 +85,7 @@ export class Menu implements OnInit {
     this.api.priceOrder(item).subscribe({
       next: (quote) => {
         const line = { name: product.name, total_cents: quote.total_cents, item };
-        // Make a new list: the old lines plus the new one on the end.
+        // Make a new list with the old lines and the new one on the end.
         this.basket.update((lines) => [...lines, line]);
         this.selectedId.set(null); // close the choices
       },

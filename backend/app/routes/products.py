@@ -45,7 +45,7 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
 def create_product(new_product: ProductCreate,
                    db: Session = Depends(get_db)):
     """Add a new product and return it with its new id."""
-    # fills in the row's fields from the product that was sent.
+    # Fill in the row's fields from the product that was sent.
     product = ProductRow(**new_product.model_dump())
     db.add(product)
     db.commit()
