@@ -51,3 +51,13 @@ def place_order(new_order: OrderCreate, db: Session = Depends(get_db)):
 def list_orders(db: Session = Depends(get_db)):
     """Return all orders in the database."""
     return db.scalars(select(OrderRow)).all()
+
+
+@router.delete("/{order_id}", status_code=204, dependencies=staff_only)
+def delete_order(order_id: int, db: Session = Depends(get_db)):
+    """Delete an order by id."""
+    order = db.get(OrderRow, order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    db.delete(order)
+    db.commit()

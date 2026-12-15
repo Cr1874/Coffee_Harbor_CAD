@@ -1,25 +1,20 @@
 # Coffee_Harbor_CAD
 
-CA for the Cloud Application Development module. The application is for a brand new coffee shop that brings the taste of Sydney to Dublin. Customers can browse drinks and place collection orders, and staff can manage the menu and see the orders.
+CA for the Cloud Application Development module. A web app for a new coffee shop that brings the taste of Sydney to Dublin. Customers order drinks for collection, and staff manage the menu and see the orders.
 
-# Current Implementation
-- Customer menu with prices and availability.
-- Basket: choose a size, milk, extras and quantity for each drink, then order them all together.
-- `cafe_rules` library, which checks each drink's choices and works out its price.
-- Staff login with hashed passwords (Argon2) and a token (JWT) that lasts 60 minutes.
-- Staff page (`/staff`) to see orders, mark them ready or collected, and add, archive or change the availability of drinks.
-- CI with GitHub Actions and deployment to AWS with Terraform.
+## What it does
+- **Customers** browse the menu, choose a size, milk, extras and quantity for each drink, and place one order for everything in their basket.
+- **Staff** log in at `/staff` to see all orders, add, archive or hide drinks (mark them unavailable), and press **Ready for collection** on an order, which deletes it from the list.
+- **Prices** are worked out by the server with the `cafe_rules` library, so the page never calculates them.
+- **Staff login** uses Argon2 password hashes and a token (JWT) that lasts 60 minutes.
 
-# Technologies used
-Frontend: Angular, TypeScript, HTML, CSS and Bootstrap
+## Built with
+- **Frontend:** Angular, TypeScript, Bootstrap
+- **Backend:** Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL
+- **Tests and checks:** pytest, Vitest, flake8, ESLint
+- **Deployment:** GitHub Actions, Terraform, AWS EC2, Nginx, Docker
 
-Backend: Python, FastAPI, Pydantic, SQLAlchemy, Alembic and PostgreSQL
-
-Testing: Pytest, Vitest, flake8 and ESLint
-
-Deployment: GitHub Actions, Terraform, AWS EC2, Nginx and Docker
-
-# API endpoints
+## API endpoints
 | Method | Address | What it does | Login needed |
 |---|---|---|---|
 | GET | `/api/products` | Show the menu | No |
@@ -30,33 +25,36 @@ Deployment: GitHub Actions, Terraform, AWS EC2, Nginx and Docker
 | POST | `/api/orders/quote` | Price a drink | No |
 | POST | `/api/orders` | Place an order | No |
 | GET | `/api/orders` | See all orders | Yes |
-| PATCH | `/api/orders/{id}` | Change an order's status | Yes |
+| DELETE | `/api/orders/{id}` | Delete an order (the Ready for collection button) | Yes |
 | POST | `/api/auth/login` | Staff login | No |
 | GET | `/api/health` | Check the API is running | No |
 
-# Running locally
+## Run it locally
 You need Python 3.13, Node.js 26 and PostgreSQL.
 
-1. Copy `backend/.env.example` to `backend/.env`, fill it in, and add a `STAFF_EMAIL` and `STAFF_PASSWORD`.
-2. From the `backend` folder:
+1. Copy `backend/.env.example` to `backend/.env` and fill it in. Add a `STAFF_EMAIL` and `STAFF_PASSWORD` too.
+2. In the `backend` folder:
    ```
    python -m pip install -r requirements.txt
    python -m alembic upgrade head
    python -m app.seed
    python -m uvicorn app.main:app --reload
    ```
-3. From the `frontend` folder, in a second terminal:
+3. In the `frontend` folder, in a second terminal:
    ```
    npm ci
    npm start
    ```
 
-The app runs at http://localhost:4200 and the API documentation at http://127.0.0.1:8000/docs.
+The app is at http://localhost:4200 and the API documentation is at http://127.0.0.1:8000/docs.
 
-# Running the tests
-Run `python -m pytest` from `backend`, and `npm test` from `frontend`.
+## Run the tests
+- Backend: `python -m pytest` in the `backend` folder.
+- Frontend: `npm test` in the `frontend` folder.
 
-# Deployment
-Run "App deployment" from the GitHub Actions tab, or "Destroy app stack" to remove it.
+GitHub Actions runs the linters, tests and a build on every push.
 
-The server makes its own staff password. To see it, connect with EC2 Instance Connect and run `sudo cat /root/staff-login.txt`.
+## Deploy to AWS
+- Run **App deployment** from the GitHub Actions tab. The site's address is printed as `public_ip` at the end of the Terraform Apply step.
+- Run **Destroy app stack** to remove everything.
+- The server makes its own staff password. To read it, connect with EC2 Instance Connect and run `sudo cat /root/staff-login.txt`.

@@ -26,6 +26,10 @@ export class MenuApi {
     return this.http.get<Order[]>('/api/orders');
   }
 
+  deleteOrder(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/orders/${id}`);
+  }
+
   createProduct(item: NewMenuItem): Observable<MenuItem> {
     return this.http.post<MenuItem>('/api/products', item);
   }

@@ -106,6 +106,19 @@ export class Staff implements OnInit {
     });
   }
 
+  protected deleteOrder(order: Order): void {
+    if (!confirm(`Delete order #${order.id}? This cannot be undone.`)) {
+      return;
+    }
+    this.api.deleteOrder(order.id).subscribe({
+      next: () => {
+        this.error.set('');
+        this.loadOrders();
+      },
+      error: () => this.error.set('Could not delete the order. Please refresh.'),
+    });
+  }
+
   // Orders only store the drink's id, so look up its name.
   protected drinkName(id: number): string {
     const product = this.products().find((p) => p.id === id);

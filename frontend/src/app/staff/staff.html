@@ -54,6 +54,7 @@
             <th scope="col">Customer</th>
             <th scope="col">Drinks</th>
             <th scope="col">Total</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
         <tbody>
@@ -73,10 +74,15 @@
                 }
               </td>
               <td>{{ order.total_cents / 100 | currency: 'EUR' }}</td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-danger" type="button" (click)="deleteOrder(order)">
+                  Ready for collection
+                </button>
+              </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="4">No orders yet.</td>
+              <td colspan="5">No orders yet.</td>
             </tr>
           }
         </tbody>
